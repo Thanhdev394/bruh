@@ -1,0 +1,60 @@
+{
+  // =============================================================================
+  // devcontainer.json — GitHub Codespaces cho Minecraft Server (Fabric 1.21.1)
+  // Java 21 + screen/tmux + curl/jq + playit CLI (cài trong Dockerfile)
+  // =============================================================================
+  "name": "Minecraft Server — Fabric 1.21.1 (Java 21)",
+
+  // Dùng Dockerfile đi kèm để cài sẵn Java 21 + playit vào image.
+  // (Thay vì "image": "mcr.microsoft.com/devcontainers/base:ubuntu" + cài lẻ tẻ
+  //  mỗi lần tạo Codespace, build image 1 lần sẽ nhanh và ổn định hơn.)
+  "build": {
+    "dockerfile": "Dockerfile",
+    "context": ".."
+  },
+
+  // Forward port Minecraft (25565/TCP) — Codespaces sẽ hiện URL preview.
+  // Lưu ý: port này chỉ truy cập được qua Codespaces Port Forwarding,
+  // KHÔNG public ra Internet. Muốn bạn bè ngoài Codespaces vào được server
+  // thì dùng playit tunnel (xem scripts/start.sh + README).
+  "forwardPorts": [25565],
+  "portsAttributes": {
+    "25565": {
+      "label": "Minecraft Server",
+      "description": "Minecraft Java Edition server (Fabric 1.21.1)",
+      "onAutoForward": "notify"
+    }
+  },
+
+  // Cài extension hữu ích khi sửa server.properties / script / pack.mcmeta
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-vscode.vscode-json",
+        "redhat.vscode-yaml",
+        "tamasfe.even-better-toml",
+        "editorconfig.editorconfig"
+      ],
+      "settings": {
+        "terminal.integrated.defaultProfile.linux": "bash",
+        "files.eol": "\n",
+        "files.trimTrailingWhitespace": true
+      }
+    }
+  },
+
+  // --- Post-create: cấp quyền thực thi cho toàn bộ script .sh -------------
+  // Chạy mỗi lần Codespace được tạo mới (kể cả khi clone từ Windows bị mất +x).
+  "postCreateCommand": "chmod +x scripts/*.sh && echo '✅ Đã cấp quyền thực thi cho scripts/*.sh' && java -version && (playit --version || playit version || echo 'playit đã cài (xem README để cấu hình PLAYIT_SECRET)')",
+
+  // --- Post-start: nhắc cấu hình còn thiếu (không tự chạy server) ----------
+  // Không tự khởi động server ở đây vì server cần chạy foreground trong
+  // terminal để bạn gõ lệnh (op, say, stop...). Dùng scripts/start.sh.
+  "postStartCommand": "bash -c 'if [ ! -f eula.txt ]; then echo \"⚠️  Chưa có eula.txt — chạy: bash scripts/setup.sh\"; fi; if [ -z \"$PLAYIT_SECRET\" ] && [ ! -f ~/.config/playit/secret ]; then echo \"⚠️  Chưa cấu hình PLAYIT_SECRET — xem README mục 3\"; fi; echo \"🎮 Minecraft Server sẵn sàng. Lệnh: bash scripts/start.sh\"'",
+
+  "remoteUser": "vscode",
+
+  // Giữ Codespace không bị sleep quá nhanh khi đang chạy server?
+  // (Codespaces vẫn có giới hạn idle 30 phút mặc định — backup thường xuyên!)
+  "shutdownAction": "none"
+}
