@@ -1,0 +1,24 @@
+# Generated Minecraft server runtime data — never commit to source branch.
+/server/
+eula.txt
+server.properties
+logs/
+crash-reports/
+world/
+world_nether/
+world_the_end/
+*.log
+*.pid
+
+# World archives are committed only to the dedicated world-backups branch.
+/backups/
+
+# Mod binaries can be large/licensed; stage intentionally and distribute separately.
+/mods/*.jar
+/client-mods-pack/*.jar
+
+# Local/dev tooling
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
